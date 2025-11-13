@@ -1,47 +1,49 @@
-CREATE TABLE IF NOT EXISTS Faculties (
-    id_faculty INTEGER PRIMARY KEY AUTOINCREMENT,
-    name TEXT NOT NULL
+-- ==========================
+-- DATABASE STRUCTURE: AFI SYSTEM
+-- ==========================
+
+-- ADMINISTRATORS
+CREATE TABLE IF NOT EXISTS Administrator (
+    id_admin INTEGER PRIMARY KEY AUTOINCREMENT,
+    name TEXT NOT NULL,
+    username TEXT UNIQUE NOT NULL,
+    password TEXT NOT NULL
 );
 
-CREATE TABLE IF NOT EXISTS Careers (
+-- CAREERS
+CREATE TABLE IF NOT EXISTS Career (
     id_career INTEGER PRIMARY KEY AUTOINCREMENT,
     name TEXT NOT NULL,
-    id_faculty INTEGER,
-    semesters INTEGER,
-    FOREIGN KEY (id_faculty) REFERENCES Faculties(id_faculty)
+    semesters_duration INTEGER NOT NULL
 );
 
-CREATE TABLE IF NOT EXISTS Users (
-    id_user INTEGER PRIMARY KEY AUTOINCREMENT,
-    matricula TEXT UNIQUE NOT NULL,
-    role TEXT NOT NULL,
-    password_hash TEXT NOT NULL,
+-- STUDENTS
+CREATE TABLE IF NOT EXISTS Student (
+    enrollment INTEGER PRIMARY KEY,
     name TEXT NOT NULL,
-    apellido_paterno TEXT NOT NULL,
-    apellido_materno TEXT,
-    faculty_id INTEGER,
-    career_id INTEGER,
-    FOREIGN KEY (faculty_id) REFERENCES Faculties(id_faculty),
-    FOREIGN KEY (career_id) REFERENCES Careers(id_career)
+    email TEXT UNIQUE,
+    id_career INTEGER NOT NULL,
+    FOREIGN KEY (id_career) REFERENCES Career(id_career)
 );
 
-CREATE TABLE IF NOT EXISTS AFIs (
+-- AFI ACTIVITIES
+CREATE TABLE IF NOT EXISTS AFI (
     id_afi INTEGER PRIMARY KEY AUTOINCREMENT,
     name TEXT NOT NULL,
+    description TEXT,
     date TEXT,
-    time TEXT,
-    location TEXT,
-    id_faculty INTEGER,
-    type_afi TEXT,
-    max_capacity INTEGER,
-    FOREIGN KEY (id_faculty) REFERENCES Faculties(id_faculty)
+    place TEXT,
+    type TEXT CHECK(type IN ('Cultural', 'Deportes', 'Academica')),
+    hours INTEGER DEFAULT 0
 );
 
-CREATE TABLE IF NOT EXISTS Registrations (
+-- AFI REGISTRATIONS
+CREATE TABLE IF NOT EXISTS AFI_Registration (
     id_registration INTEGER PRIMARY KEY AUTOINCREMENT,
-    id_afi INTEGER,
-    id_user INTEGER,
-    status TEXT DEFAULT 'Pendiente',
-    FOREIGN KEY (id_afi) REFERENCES AFIs(id_afi),
-    FOREIGN KEY (id_user) REFERENCES Users(id_user)
+    enrollment INTEGER NOT NULL,
+    id_afi INTEGER NOT NULL,
+    registration_date TEXT DEFAULT (DATE('now')),
+    attendance TEXT CHECK(attendance IN ('Si', 'No')) DEFAULT 'No',
+    FOREIGN KEY (enrollment) REFERENCES Student(enrollment),
+    FOREIGN KEY (id_afi) REFERENCES AFI(id_afi)
 );
